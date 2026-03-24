@@ -8,7 +8,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f0f0f0;
+            background-color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -20,16 +20,14 @@
             align-items: start;
             justify-content: center;
             flex-direction: column;
-            background-color: #fff;
             min-width: 40vw;
             min-height: 400px; ;
             padding: 80px;
             border-radius: 30px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         }
 
         label {
-            font-size: 18px;
+            font-size: 40px;
         }
 
         input[type="text"] {
@@ -39,6 +37,7 @@
             margin-bottom: 20px;
             border: 1px solid transparent;
             border-radius: 4px;
+            font-size: 20px;
         }
 
         input[type="text"]:focus {
@@ -55,7 +54,12 @@
         }
 
         input[type="submit"]:hover {
-            background-color: #45a049;
+            background-color: #4174a3;
+        }
+
+        p {
+            margin: 0;
+            color: #646464;
         }
     </style>
 </head>
@@ -63,6 +67,7 @@
 <body>
     <form id="formulario">
         <label for="activity">Como foi o seu dia ?</label><br>
+        <p>Registre seus pensamentos, ideias e momentos do dia</p>
         <input type="text" id="activity" name="activity" placeholder="Hoje o meu dia..."><br><br>
         <input type="submit" value="Enviar" onclick="receberDados()">
     </form>
