@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoje eu fui</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        form {
+            display: flex;
+            align-items: start;
+            justify-content: center;
+            flex-direction: column;
+            background-color: #fff;
+            min-width: 40vw;
+            min-height: 400px; ;
+            padding: 80px;
+            border-radius: 30px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            font-size: 18px;
+        }
+
+        input[type="text"] {
+            width: 90%;
+            padding: 10px 0 0;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+        }
+
+        input[type="submit"] {
+            background-color: #4e88be;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <form id="formulario">
+        <label for="activity">Como foi o seu dia ?</label><br>
+        <input type="text" id="activity" name="activity" placeholder="Hoje o meu dia..."><br><br>
+        <input type="submit" value="Enviar" onclick="receberDados()">
+    </form>
+
+    <script>
+        // Previne a ação padrão do formulário para evitar o recarregamento da página.
+        const formulario = document.getElementById('formulario');
+        const input = document.getElementById('activity');
+        formulario.addEventListener('submit', (event) => {
+            event.preventDefault();
+            input.value = '';
+        });
+
+        // Função para receber os dados do input e criar um pensamento com a descrição e a data atual.
+        function receberDados() {
+
+            const input = document.getElementById('activity');
+            const descricao = input.value;
+
+            const data = new Date();
+            const dataAtual = data;
+
+            criarPensamento(descricao, dataAtual);
+        };
+
+        // Variável para gerar IDs únicos para cada pensamento e array para armazenar os pensamentos.
+        let id = 0;
+        const pensamentos = [];
+
+        // Função para criar um pensamento com a descrição e a data atual, atribuindo um ID único, e salvá-lo no localStorage.
+        function criarPensamento(descricao, dataAtual) {
+            const pensamento = {
+                id: id++,
+                descricao,
+                dataAtual
+            }
+
+            salvarLocalStorage(pensamento)
+        }
+
+        // Função para salvar o pensamento no localStorage, adicionando-o ao array de pensamentos e atualizando o localStorage com a nova lista.
+        function salvarLocalStorage(pensamento) {
+            pensamentos.push(pensamento);
+            localStorage.setItem("pensamentos", JSON.stringify(pensamentos));
+        }
+    </script>
+</body>
+
+</html>
