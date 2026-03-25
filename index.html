@@ -143,81 +143,171 @@
             <div id="pensamentos"></div>
         </section>
     </main>
-    <script>
-        window.onload = function () {
-            renderizarNotas();
+    <script type="module">
 
-            // Previne a ação padrão do formulário para evitar o recarregamento da página.
-            const formulario = document.getElementById('formulario');
-            const input = document.getElementById('activity');
-            formulario.addEventListener('submit', (event) => {
-                event.preventDefault();
-                input.value = '';
-            });
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyByfWk_k9bg_1FqsBc58-xGufdhmT0Hl0A",
+            authDomain: "my-day-e43db.firebaseapp.com",
+            projectId: "my-day-e43db",
+            storageBucket: "my-day-e43db.firebasestorage.app",
+            messagingSenderId: "537721287543",
+            appId: "1:537721287543:web:d8abd49bba015fa681e772",
+            measurementId: "G-G1K1NQ09MF"
         };
 
-        // Função para receber os dados do input e criar um pensamento com a descrição e a data atual.
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+
+        // deixar global
+        window.db = db;
+        window.collection = collection;
+        window.addDoc = addDoc;
+        window.getDocs = getDocs;
+
+    </script>
+    <script>
+
+        window.onload = function () {
+
+            renderizarNotas();
+
+            const formulario = document.getElementById('formulario');
+            const input = document.getElementById('activity');
+
+            formulario.addEventListener('submit', (event) => {
+
+                event.preventDefault();
+
+                receberDados();
+
+                input.value = '';
+
+            });
+
+        };
+
+
+
+        // =============================
+        // RECEBER DADOS
+        // =============================
+
         function receberDados() {
 
             const input = document.getElementById('activity');
+
             const descricao = input.value;
 
-            const data = new Date().toLocaleString("pt-BR", {
+            const agora = new Date();
+
+            const dataAtual = agora.toLocaleString("pt-BR", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
                 hour: "2-digit",
                 minute: "2-digit"
-            });;
-            const dataAtual = data;
-
-            criarPensamento(descricao, dataAtual);
-        };
-
-        // Variável para gerar IDs únicos para cada pensamento e array para armazenar os pensamentos.
-        let id = 0;
-        let pensamentos = [];
-
-        // Função para criar um pensamento com a descrição e a data atual, atribuindo um ID único, e salvá-lo no localStorage.
-        function criarPensamento(descricao, dataAtual) {
-            const pensamento = {
-                id: id++,
-                descricao,
-                dataAtual
-            }
-
-            salvarLocalStorage(pensamento)
-        }
-
-        // Função para salvar o pensamento no localStorage, adicionando-o ao array de pensamentos e atualizando o localStorage com a nova lista.
-        function salvarLocalStorage(pensamento) {
-            pensamentos.push(pensamento);
-            localStorage.setItem("pensamentos", JSON.stringify(pensamentos));
-
-            renderizarNotas();
-        }
-
-        /*         function contabilizarCaracteres() {
-        
-                } */
-
-        function renderizarNotas() {
-            pensamentos = JSON.parse(localStorage.getItem("pensamentos")) || [];
-
-            const listaPensamentos = document.getElementById("pensamentos");
-            listaPensamentos.innerHTML = "";
-
-            pensamentos.forEach(pensamento => {
-                const pensamentoElement = document.createElement("div");
-                pensamentoElement.innerHTML = `
-                    <span>${pensamento.dataAtual}</span>
-                    <p>${pensamento.descricao}</p>
-                    <hr>
-                `;
-                listaPensamentos.appendChild(pensamentoElement);
             });
 
-        } 
+            const timestamp = agora.getTime();
+
+            criarPensamento(descricao, dataAtual, timestamp);
+
+        }
+
+
+
+        // =============================
+        // CRIAR
+        // =============================
+
+        function criarPensamento(descricao, dataAtual, timestamp) {
+
+            const pensamento = {
+                descricao,
+                dataAtual,
+                timestamp
+            };
+
+            salvarFirestore(pensamento);
+
+        }
+
+
+
+        // =============================
+        // SALVAR FIRESTORE
+        // =============================
+
+        async function salvarFirestore(pensamento) {
+
+            await addDoc(
+                collection(db, "pensamentos"),
+                pensamento
+            );
+
+            renderizarNotas();
+
+        }
+
+
+
+        // =============================
+        // RENDERIZAR
+        // =============================
+
+        async function renderizarNotas() {
+
+            const listaPensamentos =
+                document.getElementById("pensamentos");
+
+            listaPensamentos.innerHTML = "";
+
+
+
+            const q = query(
+                collection(db, "pensamentos"),
+                orderBy("timestamp", "desc")
+            );
+
+            const querySnapshot = await getDocs(q);
+
+
+
+            querySnapshot.forEach((doc) => {
+
+                const pensamento = doc.data();
+
+                const pensamentoElement =
+                    document.createElement("div");
+
+                pensamentoElement.innerHTML = `
+
+            <span>${pensamento.dataAtual}</span>
+            <p>${pensamento.descricao}</p>
+            <hr>
+
+        `;
+
+                listaPensamentos.appendChild(
+                    pensamentoElement
+                );
+
+            });
+
+        }
+
     </script>
 </body>
 
