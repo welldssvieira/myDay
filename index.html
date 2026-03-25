@@ -151,10 +151,12 @@
             getFirestore,
             collection,
             addDoc,
-            getDocs
+            getDocs,
+            query,
+            orderBy
         } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
-
+        
         const firebaseConfig = {
             apiKey: "AIzaSyByfWk_k9bg_1FqsBc58-xGufdhmT0Hl0A",
             authDomain: "my-day-e43db.firebaseapp.com",
@@ -175,6 +177,8 @@
         window.collection = collection;
         window.addDoc = addDoc;
         window.getDocs = getDocs;
+        window.query = query;
+        window.orderBy = orderBy;
 
     </script>
     <script>
