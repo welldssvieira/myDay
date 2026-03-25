@@ -1,18 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hoje eu fui</title>
+    <title>My Day - Aplicativo de registro de pensamentos</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+        ::selection {
+            background-color: #0d1421;
+            color: white;
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Geist', sans-serif;
             background-color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            flex-direction: column;
+        }
+
+        main {
+            min-width: 40vw;
+            padding: 80px;
+            margin-bottom: 50px;
         }
 
         form {
@@ -21,19 +34,19 @@
             justify-content: center;
             flex-direction: column;
             min-width: 40vw;
-            min-height: 400px; ;
-            padding: 80px;
+            min-height: 400px;
             border-radius: 30px;
         }
 
         label {
+            font-weight: 600;
+            letter-spacing: -1px;
             font-size: 40px;
         }
 
         input[type="text"] {
             width: 90%;
-            padding: 10px 0 0;
-            margin-top: 10px;
+            margin-top: 50px;
             margin-bottom: 20px;
             border: 1px solid transparent;
             border-radius: 4px;
@@ -44,42 +57,104 @@
             outline: none;
         }
 
+        input[type="text"]::placeholder {
+            color: #e7ecf0;
+        }
+
         input[type="submit"] {
-            background-color: #4e88be;
+            background-color: #101828;
             color: white;
-            padding: 10px 20px;
+            padding: 10px 30px;
             border: none;
-            border-radius: 4px;
+            border-radius: 50px;
             cursor: pointer;
+            margin-top: 50px;
         }
 
         input[type="submit"]:hover {
-            background-color: #4174a3;
+            background-color: #0d1421;
         }
 
         p {
             margin: 0;
             color: #646464;
+            font-weight: 300;
+        }
+
+        #sessao_historico {
+            margin-top: 50px;
+            width: 100%;
+            height: auto;
+            display: flex;
+            align-items: start;
+            justify-content: center;
+        }
+
+        #pensamentos {
+            display: flex;
+            align-items: start;
+            justify-content: center;
+            flex-direction: column;
+            height: auto;
+        }
+
+        #pensamentos .pensamento {
+            width: 40vw;
+            border: 1px solid #e7ecf0;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        #pensamentos p {
+            font-size: 15px;
+            line-height: 1.3em;
+            color: #101828;
+            margin: 10px 0 20px 0;
+        }
+
+        #pensamentos span {
+            font-size: 12px;
+            color: #646464;
+        }
+
+        #pensamentos div {
+            width: 100%;
+        }
+
+        #pensamentos hr {
+            margin: 20px 0;
+            width: 100%;
+            border: none;
+            border-top: 1px solid #e7ecf0;
         }
     </style>
 </head>
 
 <body>
-    <form id="formulario">
-        <label for="activity">Como foi o seu dia ?</label><br>
-        <p>Registre seus pensamentos, ideias e momentos do dia</p>
-        <input type="text" id="activity" name="activity" placeholder="Hoje o meu dia..."><br><br>
-        <input type="submit" value="Enviar" onclick="receberDados()">
-    </form>
+    <main>
+        <form id="formulario">
+            <label for="activity">Como foi o seu dia ?</label><br>
+            <p>Registre seus pensamentos, ideias e momentos do dia.</p>
+            <input type="text" id="activity" name="activity" placeholder="Comece a escrever..."><br><br>
+            <input type="submit" value="Salvar nota" onclick="receberDados()">
+        </form>
 
+        <section id="sessao_historico">
+            <div id="pensamentos"></div>
+        </section>
+    </main>
     <script>
-        // Previne a ação padrão do formulário para evitar o recarregamento da página.
-        const formulario = document.getElementById('formulario');
-        const input = document.getElementById('activity');
-        formulario.addEventListener('submit', (event) => {
-            event.preventDefault();
-            input.value = '';
-        });
+        window.onload = function () {
+            renderizarNotas();
+
+            // Previne a ação padrão do formulário para evitar o recarregamento da página.
+            const formulario = document.getElementById('formulario');
+            const input = document.getElementById('activity');
+            formulario.addEventListener('submit', (event) => {
+                event.preventDefault();
+                input.value = '';
+            });
+        };
 
         // Função para receber os dados do input e criar um pensamento com a descrição e a data atual.
         function receberDados() {
@@ -87,7 +162,13 @@
             const input = document.getElementById('activity');
             const descricao = input.value;
 
-            const data = new Date();
+            const data = new Date().toLocaleString("pt-BR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });;
             const dataAtual = data;
 
             criarPensamento(descricao, dataAtual);
@@ -95,7 +176,7 @@
 
         // Variável para gerar IDs únicos para cada pensamento e array para armazenar os pensamentos.
         let id = 0;
-        const pensamentos = [];
+        let pensamentos = [];
 
         // Função para criar um pensamento com a descrição e a data atual, atribuindo um ID único, e salvá-lo no localStorage.
         function criarPensamento(descricao, dataAtual) {
@@ -112,7 +193,31 @@
         function salvarLocalStorage(pensamento) {
             pensamentos.push(pensamento);
             localStorage.setItem("pensamentos", JSON.stringify(pensamentos));
+
+            renderizarNotas();
         }
+
+        /*         function contabilizarCaracteres() {
+        
+                } */
+
+        function renderizarNotas() {
+            pensamentos = JSON.parse(localStorage.getItem("pensamentos")) || [];
+
+            const listaPensamentos = document.getElementById("pensamentos");
+            listaPensamentos.innerHTML = "";
+
+            pensamentos.forEach(pensamento => {
+                const pensamentoElement = document.createElement("div");
+                pensamentoElement.innerHTML = `
+                    <span>${pensamento.dataAtual}</span>
+                    <p>${pensamento.descricao}</p>
+                    <hr>
+                `;
+                listaPensamentos.appendChild(pensamentoElement);
+            });
+
+        } 
     </script>
 </body>
 
